@@ -2,7 +2,8 @@ name: Build
 
 on:
   push:
-    branches: ["**"]
+    # Pushes to main are built by the release workflow.
+    branches-ignore: [main]
 
 permissions:
   contents: read

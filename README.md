@@ -77,6 +77,8 @@ To build a universal DMG:
 bash PackageDMG.sh
 ```
 
+Pushing a new `CFBundleShortVersionString` in `Info.plist` to `main` publishes that version as a GitHub release automatically.
+
 To build only for the current Mac, set `WORKLIGHT_ARCHS=arm64` on Apple Silicon or `WORKLIGHT_ARCHS=x86_64` on Intel. For core tests, run:
 
 ```sh

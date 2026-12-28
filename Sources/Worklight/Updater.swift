@@ -29,6 +29,10 @@ final class Updater {
                     alert("You’re up to date.", "Worklight \(currentVersion) is the latest version.")
                     return
                 }
+                guard !release.assets.isEmpty else {
+                    alert("Worklight \(release.version) is almost ready.", "The update is still being prepared. Try again in a few minutes.")
+                    return
+                }
                 guard alert("Worklight \(release.version) is available.",
                     "You have \(currentVersion). Worklight will download the update and restart. Your history is kept, and a running timer continues afterwards.",
                     buttons: ["Update and Restart", "Later"]) == .alertFirstButtonReturn else { return }

@@ -1,44 +1,44 @@
-name: Build and publish macOS release
+name: Publish new versions
 
+# A push to main publishes a release when Info.plist has a version that isn't released yet.
 on:
   push:
-    tags:
-      - "v*"
+    branches: [main]
 
 permissions:
   contents: write
 
+concurrency: release
+
 jobs:
   release:
     runs-on: macos-15-intel
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Run timer and reminder checks
+      - name: Run checks
+        run: swift run --scratch-path "$RUNNER_TEMP/checks" WorklightChecks
+
+      - name: Find the version to publish
         run: |
-          CLANG_MODULE_CACHE_PATH="$RUNNER_TEMP/module-cache" \
-          SWIFT_MODULECACHE_PATH="$RUNNER_TEMP/module-cache" \
-          swift run --disable-sandbox \
-            --scratch-path "$RUNNER_TEMP/swift-build" \
-            --cache-path "$RUNNER_TEMP/swift-cache" \
-            --config-path "$RUNNER_TEMP/swift-config" \
-            --security-path "$RUNNER_TEMP/swift-security" WorklightChecks
+          VERSION="$(plutil -extract CFBundleShortVersionString raw Info.plist)"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          # List releases so a failed request stops the job instead of looking like a new version.
+          RELEASED="$(gh release list --limit 1000 --json tagName --jq '.[].tagName')"
+          if grep -qxF "v$VERSION" <<< "$RELEASED"; then
+            echo "Version $VERSION is already released."
+          else
+            echo "PUBLISH=true" >> "$GITHUB_ENV"
+          fi
 
       - name: Build universal app and DMG
-        run: bash PackageDMG.sh "$RUNNER_TEMP/Worklight-${GITHUB_REF_NAME#v}.dmg"
+        run: bash PackageDMG.sh "$RUNNER_TEMP/Worklight-$VERSION.dmg"
 
       - name: Publish GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
+        if: env.PUBLISH == 'true'
+        # The release only becomes public once its DMG has uploaded.
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          DMG="$RUNNER_TEMP/Worklight-$VERSION.dmg"
-          # Publishing from GitHub's page creates the release before this job runs.
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "$DMG" --clobber
-          else
-            gh release create "$GITHUB_REF_NAME" "$DMG" \
-              --title "WorkLight $VERSION" \
-              --generate-notes
-          fi
+          gh release create "v$VERSION" "$RUNNER_TEMP/Worklight-$VERSION.dmg" \
+            --target "$GITHUB_SHA" --title "WorkLight $VERSION" --generate-notes
