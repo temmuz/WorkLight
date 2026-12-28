@@ -4,7 +4,7 @@ A quiet, native macOS work timer that keeps your day visible in a small floating
 
 Worklight runs locally on your Mac. It has no account, server, or analytics, and only goes online when you ask it to check for updates. Each Mac user gets their own private timer history and preferences.
 
-![Worklight floating timer with its amber pause reminder halo](screenshots/worklight-timer.png)
+![The Worklight timer showing 5 hours 42 minutes worked today](screenshots/worklight-timer.png)
 
 ## Features
 
@@ -18,6 +18,14 @@ Worklight runs locally on your Mac. It has no account, server, or analytics, and
 - Update from the menu, without downloading and replacing the app yourself.
 - Local minute corrections for missed starts or pauses.
 - No input logging, screen recording, accessibility permissions, or account setup.
+
+## Screenshots
+
+![The timer tucked into a small tag at the edge of the screen](screenshots/worklight-tuck.png)
+
+![The paused timer glowing amber as a reminder to resume work](screenshots/worklight-reminder.png)
+
+![The Today window with the daily total and the last seven days](screenshots/worklight-today.png)
 
 ## Start
 
