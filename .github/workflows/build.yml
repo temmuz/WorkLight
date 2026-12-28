@@ -20,3 +20,20 @@ jobs:
         with:
           name: Worklight
           path: ${{ runner.temp }}/Worklight.dmg
+      - name: Smoke test (temporary)
+        run: |
+          app=dist/Worklight.app; data="$RUNNER_TEMP/data"
+          defaults write app.worklight.preview hasLaunched -bool true
+          open $app --args --data-dir "$data"; sleep 5
+          swiftc .github/smoke.swift -o "$RUNNER_TEMP/smoke"; "$RUNNER_TEMP/smoke"
+          defaults read app.worklight.preview
+          pkill -x Worklight; sleep 2
+          old="$HOME/Applications/Worklight.app"; mkdir -p "$HOME/Applications"; ditto $app "$old"
+          plutil -replace CFBundleShortVersionString -string 0.1.0 "$old/Contents/Info.plist"
+          codesign --force --deep --sign - --identifier app.worklight.timer "$old"
+          open "$old" --args --data-dir "$data"; sleep 4; pgrep -lf Worklight
+          "$RUNNER_TEMP/smoke" update
+          echo "UPDATED VERSION $(plutil -extract CFBundleShortVersionString raw "$old/Contents/Info.plist")"; pgrep -lf Worklight
+          codesign --verify --deep --strict "$old"
+          open $app --args --resume-after-update --data-dir "$data"
+          ls ~/Library/Logs/DiagnosticReports | grep -i worklight || echo no crashes
