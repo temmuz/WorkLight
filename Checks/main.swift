@@ -223,7 +223,7 @@ final class WorkTimerTests {
         let screen = CGRect(x: -500, y: 50, width: 1000, height: 700)
         for edge in [ScreenEdge.left, .right] {
             for midY in stride(from: CGFloat(-100), through: 900, by: 10) {
-                let tag = EdgeTuck.flushFrame(size: CGSize(width: 52, height: 26), edge: edge, midY: midY, on: screen)
+                let tag = EdgeTuck.flushFrame(size: CGSize(width: 72, height: 26), edge: edge, midY: midY, on: screen)
                 let timer = EdgeTuck.flushFrame(size: CGSize(width: 172, height: 60), edge: edge, midY: tag.midY, on: screen)
                 expectTrue(timer.contains(tag))
                 expectTrue(screen.contains(timer))
@@ -231,10 +231,10 @@ final class WorkTimerTests {
         }
     }
 
-    func testShortClockShowsHoursAndMinutes() {
-        expectEqual(shortClockString(13_330), "3:42")
-        expectEqual(shortClockString(59), "0:00")
-        expectEqual(shortClockString(-5), "0:00")
+    func testShortClockTicksEverySecond() {
+        expectEqual(shortClockString(13_330), "3:42:10")
+        expectEqual(shortClockString(59), "0:00:59")
+        expectEqual(shortClockString(-5), "0:00:00")
     }
 
     func testUpdatesOnlyMoveForwardToVerifiableDownloads() throws {
@@ -274,6 +274,6 @@ try checks.testReminderProgressSurvivesRestart()
 checks.testTickAcrossSnoozeBoundaryCountsOnlyUnsnoozedTime()
 checks.testTimerTucksOnlyAtScreenEdges()
 checks.testPeekingTimerAlwaysCoversItsTag()
-checks.testShortClockShowsHoursAndMinutes()
+checks.testShortClockTicksEverySecond()
 try checks.testUpdatesOnlyMoveForwardToVerifiableDownloads()
 print("21 checks passed.")

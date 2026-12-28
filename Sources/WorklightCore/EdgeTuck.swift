@@ -33,5 +33,5 @@ public enum EdgeTuck {
 
 public func shortClockString(_ seconds: Double) -> String {
     let s = max(0, Int(seconds))
-    return String(format: "%d:%02d", s / 3600, (s / 60) % 60)
+    return String(format: "%d:%02d:%02d", s / 3600, (s / 60) % 60, s % 60)
 }

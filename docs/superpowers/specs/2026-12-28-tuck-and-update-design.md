@@ -4,7 +4,7 @@
 
 ## Behaviour
 - No ••• button. Right-click (or Control-click) the timer or tag for the menu.
-- Drag the timer to the left/right edge of the primary display, or choose **Tuck to side**, to turn it into a small tag showing hours and minutes.
+- Drag the timer to the left/right edge of the primary display, or choose **Tuck to side**, to turn it into a small tag showing the running time, including seconds so it never looks frozen.
 - Hovering over the tag slides the full timer out; it tucks back shortly after the pointer leaves.
 - Clicking the tag or the time, dragging the timer away from the edge, or **Keep timer open** brings it back. Click and menu restore its previous position.
 - Reminders pulse the tag but never expand it. Tucked state survives a restart.

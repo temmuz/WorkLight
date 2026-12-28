@@ -32,7 +32,7 @@ The floating timer and menu-bar stopwatch are both enabled. Right-click the time
 
 ### Tuck it away
 
-Drag the timer to the left or right edge of your primary display, or choose **Tuck to side** from its menu. It becomes a small tag showing hours and minutes: yellow while working, grey while paused. Drag the tag to move it up or down. Hover over it to slide the full timer out; it tucks back when your pointer leaves. To keep the timer open, click the time, drag it away from the edge, or choose **Keep timer open**. Reminders make the tag pulse without opening the timer.
+Drag the timer to the left or right edge of your primary display, or choose **Tuck to side** from its menu. It becomes a small tag showing just the time: yellow while working, grey while paused. Drag the tag to move it up or down. Hover over it to slide the full timer out; it tucks back when your pointer leaves. To keep the timer open, click the time, drag it away from the edge, or choose **Keep timer open**. Reminders make the tag pulse without opening the timer.
 
 ### Update
 

@@ -98,7 +98,7 @@ struct PillView: View {
 }
 
 struct TagView: View {
-    static let size = CGSize(width: 52, height: 26)
+    static let size = CGSize(width: 72, height: 26)
     @ObservedObject var model: AppModel
     @ObservedObject var placement: TimerPlacement
     let open: () -> Void
@@ -112,7 +112,7 @@ struct TagView: View {
 
     var body: some View {
         Text(shortClockString(model.total))
-            .font(.system(size: 13, weight: .semibold, design: .monospaced))
+            .font(.system(size: 12, weight: .semibold, design: .monospaced))
             .foregroundStyle(model.pulseLit ? .white : model.isRunning ? yellow : Color.white.opacity(0.55))
             .frame(width: Self.size.width, height: Self.size.height)
             .background(model.pulseLit ? Color(red: 0.48, green: 0.34, blue: 0.06) : ink)
