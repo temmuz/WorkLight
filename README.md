@@ -2,7 +2,7 @@
 
 A quiet, native macOS work timer that keeps your day visible in a small floating window.
 
-Worklight runs locally on your Mac. It has no account, server, analytics, or network access. Each Mac user gets their own private timer history and preferences.
+Worklight runs locally on your Mac. It has no account, server, or analytics, and only goes online when you ask it to check for updates. Each Mac user gets their own private timer history and preferences.
 
 ![Worklight floating timer with its amber pause reminder halo](screenshots/worklight-timer.png)
 
@@ -13,7 +13,9 @@ Worklight runs locally on your Mac. It has no account, server, analytics, or net
 - Pause tracking when you lock your Mac or close its lid, then choose whether the away time counts.
 - Restart recovery that preserves recorded time and asks you to classify any uncertain gap.
 - Repeating pause pulse with a wide, click-through amber halo and adjustable notification.
-- A large 40 × 40 point menu button, drag-to-move timer, and optional launch at login.
+- Tucks into a small time-only tag at the side of the screen; hover to bring the full timer back.
+- Right-click menu, drag-to-move timer, and optional launch at login.
+- Update from the menu, without downloading and replacing the app yourself.
 - Local minute corrections for missed starts or pauses.
 - No input logging, screen recording, accessibility permissions, or account setup.
 
@@ -22,11 +24,19 @@ Worklight runs locally on your Mac. It has no account, server, analytics, or net
 1. Open the DMG and drag **Worklight.app** onto **Applications**. Quit any running copy before replacing it, then open the installed app.
 2. Allow notifications when macOS asks. Worklight has a small in-app fallback if you decline. Focus modes and system notification settings can still silence native banners.
 3. Click the yellow play button in the bottom-right timer to start your workday.
-4. Open **Today & settings** from the timer’s ••• menu or the stopwatch in your menu bar to set your daily target.
+4. Open **Today & settings** by right-clicking the timer, or from the stopwatch in your menu bar to set your daily target.
 
 Opening Worklight again while it is already running brings its dashboard back. Use Command-comma for settings and Command-Q to quit while Worklight is active.
 
-The floating timer and menu-bar stopwatch are both enabled. The ••• button has a padded 40 × 40 point clickable area. Drag the timer by its numbers; choose **Move timer to bottom-right** from its menu to restore its position.
+The floating timer and menu-bar stopwatch are both enabled. Right-click the timer for its menu. Drag it by its numbers; choose **Move timer to bottom-right** to restore its position.
+
+### Tuck it away
+
+Drag the timer to the left or right edge of your primary display, or choose **Tuck to side** from its menu. It becomes a small tag showing hours and minutes: yellow while working, grey while paused. Drag the tag to move it up or down. Hover over it to slide the full timer out; it tucks back when your pointer leaves. To keep the timer open, click the time, drag it away from the edge, or choose **Keep timer open**. Reminders make the tag pulse without opening the timer.
+
+### Update
+
+Choose **Check for Updates…** from the timer or menu-bar menu. Worklight looks for a newer GitHub release, checks the download against the SHA-256 GitHub publishes for it, replaces itself and restarts. A running timer continues afterwards. Versions before 0.3.0 don’t have this option, so install 0.3.0 from its DMG first. Worklight never checks in the background.
 
 The universal release supports **Apple Silicon and Intel Macs**, running macOS 13 or later. It is ad-hoc signed and not Apple-notarized. If macOS blocks the downloaded copy, Control-click the app and choose **Open**, or use **Open Anyway** in System Settings → Privacy & Security. Keep Gatekeeper enabled.
 
@@ -50,7 +60,7 @@ The universal release supports **Apple Silicon and Intel Macs**, running macOS 1
 
 ## Data
 
-No accounts, server, analytics, or network requests. Work history and settings are saved locally at `~/Library/Application Support/Worklight/state.json`. The floating position is kept in your macOS preferences. Back up that JSON file if you want a separate copy of your history. Enable **Launch Worklight at login** in Settings; macOS may ask you to approve it in System Settings → General → Login Items.
+No accounts, server, or analytics. The only network requests are to GitHub, when you choose **Check for Updates…**. Work history and settings are saved locally at `~/Library/Application Support/Worklight/state.json`. The floating position is kept in your macOS preferences. Back up that JSON file if you want a separate copy of your history. Enable **Launch Worklight at login** in Settings; macOS may ask you to approve it in System Settings → General → Login Items.
 
 ## Build from source
 
@@ -85,4 +95,4 @@ For an isolated manual test, launch the executable with `--data-dir /absolute/pa
 
 Lid changes use the IOKit power-management notification plus the lid-state property; screen lock/unlock uses macOS distributed lock notifications and user-session notifications. Distributed lock notifications are not a guaranteed public API and need a real-device check on macOS upgrades. No display-sleep event is interpreted as a break. Hardware lid closure, real lock/unlock, native notification delivery, and multi-monitor/full-screen behavior require a manual check on your Mac; automated tests exercise the accounting and reminder logic.
 
-The 17 automated checks cover accounting across breaks, repeated lock signals, midnight, corrections, crash recovery, paused reminder eligibility without input, delayed timer ticks, continuous pulses, reminder persistence, snooze boundaries and notification repeat timing.
+The 21 automated checks cover accounting across breaks, repeated lock signals, midnight, corrections, crash recovery, paused reminder eligibility without input, delayed timer ticks, continuous pulses, reminder persistence, snooze boundaries, notification repeat timing, tag placement and update selection.

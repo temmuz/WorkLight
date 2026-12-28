@@ -205,6 +205,53 @@ final class WorkTimerTests {
         r.advance(by: 30, eligible: true, now: t.addingTimeInterval(30))
         expectEqual(r.elapsedSeconds, 10)
     }
+
+    func testTimerTucksOnlyAtScreenEdges() {
+        let screen = CGRect(x: 0, y: 50, width: 1000, height: 700)
+        let size = CGSize(width: 172, height: 60)
+        func timer(_ x: CGFloat) -> CGRect { CGRect(origin: CGPoint(x: x, y: 100), size: size) }
+        expectEqual(EdgeTuck.edge(for: timer(828), on: screen, tolerance: 2), .right)
+        expectEqual(EdgeTuck.edge(for: timer(0), on: screen, tolerance: 2), .left)
+        expectEqual(EdgeTuck.edge(for: timer(810), on: screen, tolerance: 2), nil)
+        expectEqual(EdgeTuck.edge(for: timer(810), on: screen, tolerance: 24), .right)
+        expectEqual(EdgeTuck.nearestEdge(for: timer(100), on: screen), .left)
+        expectEqual(EdgeTuck.clamp(timer(5000), to: screen).maxX, 996)
+    }
+
+    func testPeekingTimerAlwaysCoversItsTag() {
+        // Otherwise the timer would close as soon as it opened under the pointer.
+        let screen = CGRect(x: -500, y: 50, width: 1000, height: 700)
+        for edge in [ScreenEdge.left, .right] {
+            for midY in stride(from: CGFloat(-100), through: 900, by: 10) {
+                let tag = EdgeTuck.flushFrame(size: CGSize(width: 52, height: 26), edge: edge, midY: midY, on: screen)
+                let timer = EdgeTuck.flushFrame(size: CGSize(width: 172, height: 60), edge: edge, midY: tag.midY, on: screen)
+                expectTrue(timer.contains(tag))
+                expectTrue(screen.contains(timer))
+            }
+        }
+    }
+
+    func testShortClockShowsHoursAndMinutes() {
+        expectEqual(shortClockString(13_330), "3:42")
+        expectEqual(shortClockString(59), "0:00")
+        expectEqual(shortClockString(-5), "0:00")
+    }
+
+    func testUpdatesOnlyMoveForwardToVerifiableDownloads() throws {
+        func release(_ tag: String, host: String = "github.com", digest: String = "\"sha256:\(String(repeating: "a", count: 64))\"") throws -> AppRelease {
+            let version = tag.replacingOccurrences(of: "v", with: "")
+            let json = "{\"tag_name\":\"\(tag)\",\"assets\":[{\"name\":\"Worklight-\(version).dmg\",\"browser_download_url\":\"https://\(host)/x.dmg\",\"digest\":\(digest)}]}"
+            return try JSONDecoder().decode(AppRelease.self, from: Data(json.utf8))
+        }
+        expectTrue(try release("v0.10.0").isNewer(than: "0.9.1"))
+        expectTrue(try release("v1.0").isNewer(than: "0.9.1"))
+        expectFalse(try release("v0.3.0").isNewer(than: "0.3"))
+        expectFalse(try release("v0.2.1").isNewer(than: "0.3.0"))
+        expectFalse(try release("vnext").isNewer(than: "0.3.0"))
+        expectTrue(try release("v1.0.0").diskImage != nil)
+        expectTrue(try release("v1.0.0", host: "example.com").diskImage == nil)
+        expectTrue(try release("v1.0.0", digest: "null").diskImage == nil)
+    }
 }
 
 let checks = WorkTimerTests()
@@ -225,4 +272,8 @@ checks.testCoalescedTimerTicksCountAllEligibleTime()
 checks.testPulseContinuesBetweenOldFourSecondWindows()
 try checks.testReminderProgressSurvivesRestart()
 checks.testTickAcrossSnoozeBoundaryCountsOnlyUnsnoozedTime()
-print("17 work-accounting and reminder checks passed.")
+checks.testTimerTucksOnlyAtScreenEdges()
+checks.testPeekingTimerAlwaysCoversItsTag()
+checks.testShortClockShowsHoursAndMinutes()
+try checks.testUpdatesOnlyMoveForwardToVerifiableDownloads()
+print("21 checks passed.")

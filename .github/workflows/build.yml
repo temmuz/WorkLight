@@ -1,0 +1,22 @@
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run checks
+        run: swift run --scratch-path "$RUNNER_TEMP/checks" WorklightChecks
+      - name: Build universal app and DMG
+        run: bash PackageDMG.sh "$RUNNER_TEMP/Worklight.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Worklight
+          path: ${{ runner.temp }}/Worklight.dmg

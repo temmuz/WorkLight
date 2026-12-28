@@ -10,47 +10,43 @@ private let ink = Color(red: 0.10, green: 0.11, blue: 0.13)
 private typealias LocalState<Value> = SwiftUI.State<Value>
 
 struct PulseHaloView: View {
+    /// How far the glow's window extends beyond the timer or tag on every side.
+    static let margin: CGFloat = 32
     @ObservedObject var model: AppModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 22)
-                .fill(yellow.opacity(model.pulseLit ? 0.62 : 0))
-                .frame(width: 214, height: 76)
-                .blur(radius: model.pulseLit ? 14 : 5)
-                .scaleEffect(model.pulseLit ? 1.09 : 0.94)
-            RoundedRectangle(cornerRadius: 23)
-                .stroke(yellow.opacity(model.pulseLit ? 0.72 : 0), lineWidth: 2)
-                .frame(width: 222, height: 84)
-                .blur(radius: 1.5)
-                .scaleEffect(model.pulseLit ? 1.10 : 0.94)
+        GeometryReader { g in
+            let width = max(0, g.size.width - Self.margin * 2), height = max(0, g.size.height - Self.margin * 2)
+            ZStack {
+                RoundedRectangle(cornerRadius: min(22, height / 2))
+                    .fill(yellow.opacity(model.pulseLit ? 0.62 : 0))
+                    .frame(width: width + 12, height: height + 12)
+                    .blur(radius: model.pulseLit ? 14 : 5)
+                    .scaleEffect(model.pulseLit ? 1.09 : 0.94)
+                RoundedRectangle(cornerRadius: min(23, height / 2))
+                    .stroke(yellow.opacity(model.pulseLit ? 0.72 : 0), lineWidth: 2)
+                    .frame(width: width + 20, height: height + 20)
+                    .blur(radius: 1.5)
+                    .scaleEffect(model.pulseLit ? 1.10 : 0.94)
+            }
+            .frame(width: g.size.width, height: g.size.height)
         }
-        .frame(width: 266, height: 128)
         .animation(reduceMotion ? nil : .easeInOut(duration: 1.15), value: model.pulseLit)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }
 
-struct DragArea: NSViewRepresentable {
-    final class Grip: NSView {
-        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-        override func mouseDown(with event: NSEvent) { window?.performDrag(with: event) }
-        override func resetCursorRects() { addCursorRect(bounds, cursor: .openHand) }
-    }
-    func makeNSView(context: Context) -> Grip { Grip() }
-    func updateNSView(_ nsView: Grip, context: Context) {}
-}
-
 struct PillView: View {
+    static let size = CGSize(width: 172, height: 60)
     @ObservedObject var model: AppModel
+    @ObservedObject var placement: TimerPlacement
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @LocalState private var menuHovered = false
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 9) {
+            HStack(spacing: 10) {
                 Button(action: model.toggle) {
                     Image(systemName: model.engine.awayStart != nil ? "questionmark" : model.isRunning ? "pause.fill" : "play.fill")
                         .font(.system(size: 11, weight: .bold))
@@ -69,26 +65,14 @@ struct PillView: View {
                         .font(.system(size: 7.5, weight: .semibold))
                         .tracking(0.7)
                         .foregroundStyle(model.isRunning ? Color.white.opacity(0.55) : yellow.opacity(0.9))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(DragArea().help("Drag to move the timer on your main display"))
-                Button { model.showMenu?() } label: {
-                    Image(systemName: "ellipsis").font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(Color.white.opacity(0.6))
-                        .frame(width: 40, height: 40)
-                        .background(Color.white.opacity(menuHovered ? 0.12 : 0), in: RoundedRectangle(cornerRadius: 9))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .onHover { menuHovered = $0 }
-                .help("Worklight menu")
-                .accessibilityLabel("Worklight menu")
-                .accessibilityIdentifier("WorklightMenuButton")
+                .overlay(DragArea().help("Drag to move, or to a screen edge to tuck away. Right-click for the menu."))
             }
-            .padding(.leading, 11)
-            .padding(.trailing, 3)
-            .padding(.top, 8)
-            .padding(.bottom, 5)
+            .padding(.horizontal, 12)
+            .frame(maxHeight: .infinity)
             GeometryReader { g in
                 ZStack(alignment: .leading) {
                     Color.white.opacity(0.08)
@@ -97,15 +81,51 @@ struct PillView: View {
                 }
             }
             .frame(height: 2)
-            .padding(.horizontal, 13)
-            .padding(.bottom, 7)
+            .padding(.horizontal, 12)
+            .padding(.bottom, 8)
         }
-        .frame(width: 202, height: 64)
+        .padding(.top, 4)
+        .frame(width: Self.size.width, height: Self.size.height)
         .background(model.pulseLit ? Color(red: 0.48, green: 0.34, blue: 0.06) : ink)
         .clipShape(RoundedRectangle(cornerRadius: 15))
         .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(model.pulseLit ? yellow : Color.white.opacity(0.14), lineWidth: 1))
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.8), value: model.pulseLit)
+        .offset(x: placement.slide)
         .preferredColorScheme(.dark)
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(named: "Open menu") { model.showMenu?() }
+    }
+}
+
+struct TagView: View {
+    static let size = CGSize(width: 52, height: 26)
+    @ObservedObject var model: AppModel
+    @ObservedObject var placement: TimerPlacement
+    let open: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var shape: UnevenRoundedRectangle {
+        let left: CGFloat = placement.edge == .right ? 9 : 0, right = 9 - left
+        return UnevenRoundedRectangle(topLeadingRadius: left, bottomLeadingRadius: left,
+            bottomTrailingRadius: right, topTrailingRadius: right)
+    }
+
+    var body: some View {
+        Text(shortClockString(model.total))
+            .font(.system(size: 13, weight: .semibold, design: .monospaced))
+            .foregroundStyle(model.pulseLit ? .white : model.isRunning ? yellow : Color.white.opacity(0.55))
+            .frame(width: Self.size.width, height: Self.size.height)
+            .background(model.pulseLit ? Color(red: 0.48, green: 0.34, blue: 0.06) : ink)
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(model.pulseLit ? yellow : Color.white.opacity(0.14), lineWidth: 1))
+            .overlay(DragArea())
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.8), value: model.pulseLit)
+            .preferredColorScheme(.dark)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Worklight, \(shortClockString(model.total)), \(model.caption.lowercased())")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction(.default, open)
+            .accessibilityAction(named: "Open menu") { model.showMenu?() }
     }
 }
 
@@ -228,7 +248,7 @@ struct DashboardView: View {
                         }.font(.system(size: 12))
                     }
                 }
-                Text("Drag the timer by its numbers. Use its ••• menu for settings, snooze, or finishing your day.")
+                Text("Drag the timer by its numbers, or to a screen edge to tuck it away. Right-click it for settings, snooze, or finishing your day.")
                     .font(.system(size: 11)).foregroundStyle(.secondary)
             }.padding(24)
         }
@@ -287,7 +307,7 @@ struct SettingsView: View {
                 Section("Made for a small corner of your day") {
                     Text("The timer stays on your primary display across desktops. Locking your screen or closing your lid triggers an away-time review. Finish day silences reminders until you start again.")
                         .font(.caption).foregroundStyle(.secondary)
-                    Text("Your timer data stays on this Mac. No accounts or network connection.")
+                    Text("Your timer data stays on this Mac. No accounts. Worklight only goes online when you choose Check for Updates, to contact GitHub.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }.formStyle(.grouped)
