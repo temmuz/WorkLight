@@ -18,7 +18,7 @@ final class SharpWindow: NSWindow { nonisolated(unsafe) static var s: CGFloat = 
         paused.start(at: at(0, 13.2)); paused.pause(at: at(0, 13.2 + 2.405))
         t.start(at: at(0, 13.2))
         let now = at(0, 13.2 + 2.405)
-        func set(_ engine: WorkTimer, pulse: Bool) { model.engine = engine; model.now = now; model.pulseLit = pulse; model.resumeReminderDue = pulse; model.reminderStatus = "Reminders are quiet while you’re working." }
+        func set(_ engine: WorkTimer, pulse: Bool) { model.engine = engine; model.now = now; model.pulseLit = pulse; model.resumeReminderDue = pulse; model.reminderStatus = "Counting work · no resume reminder needed." }
         func spin(_ s: Double) { RunLoop.main.run(until: Date().addingTimeInterval(s)) }
         func shot<V: View>(_ name: String, _ size: CGSize, scale: CGFloat, _ view: V) {
             SharpWindow.s = scale; let w = SharpWindow(contentRect: NSRect(origin: NSPoint(x: 100, y: 200), size: size), styleMask: [.borderless], backing: .buffered, defer: false)
