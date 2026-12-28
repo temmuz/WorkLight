@@ -36,7 +36,7 @@ Drag the timer to the left or right edge of your primary display, or choose **Tu
 
 ### Update
 
-Choose **Check for Updates…** from the timer or menu-bar menu. Worklight looks for a newer GitHub release, checks the download against the SHA-256 GitHub publishes for it, replaces itself and restarts. A running timer continues afterwards. Versions before 0.3.0 don’t have this option, so install 0.3.0 from its DMG first. Worklight never checks in the background.
+Choose **Check for Updates…** from the timer or menu-bar menu. Worklight looks for a newer GitHub release, checks the download against the SHA-256 GitHub publishes for it, replaces itself and restarts. A running timer continues afterwards. Version 0.2.1 and earlier don’t have this option, so install the latest DMG once by hand. Worklight never checks in the background.
 
 The universal release supports **Apple Silicon and Intel Macs**, running macOS 13 or later. It is ad-hoc signed and not Apple-notarized. If macOS blocks the downloaded copy, Control-click the app and choose **Open**, or use **Open Anyway** in System Settings → Privacy & Security. Keep Gatekeeper enabled.
 
