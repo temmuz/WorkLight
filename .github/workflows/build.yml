@@ -20,9 +20,3 @@ jobs:
         with:
           name: Worklight
           path: ${{ runner.temp }}/Worklight.dmg
-      - name: Smoke test (temporary)
-        run: |
-          app=dist/Worklight.app; data="$RUNNER_TEMP/data"; d=app.worklight.preview
-          defaults write $d hasLaunched -bool true; defaults write $d tuckedEdge right; defaults write $d tagMidInset -float 400
-          swiftc .github/smoke.swift -o "$RUNNER_TEMP/smoke"
-          open $app --args --data-dir "$data"; sleep 5; "$RUNNER_TEMP/smoke" play; "$RUNNER_TEMP/smoke" tick
