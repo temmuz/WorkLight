@@ -33,7 +33,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" \
-            "$RUNNER_TEMP/Worklight-$VERSION.dmg" \
-            --title "WorkLight $VERSION" \
-            --generate-notes
+          DMG="$RUNNER_TEMP/Worklight-$VERSION.dmg"
+          # Publishing from GitHub's page creates the release before this job runs.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$DMG" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$DMG" \
+              --title "WorkLight $VERSION" \
+              --generate-notes
+          fi
