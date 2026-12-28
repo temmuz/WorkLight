@@ -9,11 +9,7 @@ permissions:
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15-intel]
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - name: Run checks
@@ -22,21 +18,5 @@ jobs:
         run: bash PackageDMG.sh "$RUNNER_TEMP/Worklight.dmg"
       - uses: actions/upload-artifact@v4
         with:
-          name: Worklight-${{ matrix.os }}
+          name: Worklight
           path: ${{ runner.temp }}/Worklight.dmg
-      - name: Smoke test (temporary)
-        run: |
-          app=dist/Worklight.app; data="$RUNNER_TEMP/data"; d=app.worklight.preview
-          defaults write $d hasLaunched -bool true; defaults write $d tuckedEdge right; defaults write $d tagMidInset -float 400
-          swiftc .github/smoke.swift -o "$RUNNER_TEMP/smoke"
-          open $app --args --data-dir "$data"; sleep 5; "$RUNNER_TEMP/smoke" play
-          osascript -e 'quit app "Worklight"'; sleep 3; pgrep -x Worklight || echo "STEP quit"
-          echo "STEP before $(jq -c '.timer|{mode,activeStart}' "$data/state.json")"
-          open $app --args --data-dir "$data" --resume-after-update; sleep 5
-          echo "STEP resumed $(jq -c '.timer|{mode,activeStart}' "$data/state.json")"
-          osascript -e 'quit app "Worklight"'; sleep 3
-          open $app --args --data-dir "$data"; sleep 5
-          echo "STEP plain relaunch $(jq -c '.timer|{mode,activeStart}' "$data/state.json")"
-          osascript -e 'quit app "Worklight"'; sleep 3
-          jq '.preferences.pulseMinutes=0.05' "$data/state.json" > x && mv x "$data/state.json"
-          open $app --args --data-dir "$data"; sleep 8; "$RUNNER_TEMP/smoke" pulse
