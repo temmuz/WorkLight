@@ -6,7 +6,7 @@ import WorklightCore
 @MainActor
 final class Updater {
     static let resumeArgument = "--resume-after-update"
-    private static let latestURL = URL(string: "https://api.github.com/repos/temmuz/WorkLight/releases/latest")!
+    private nonisolated static let latestURL = URL(string: "https://api.github.com/repos/temmuz/WorkLight/releases/latest")!
     private static let releasesPage = URL(string: "https://github.com/temmuz/WorkLight/releases/latest")!
 
     /// Shown in place of the menu item's title while an update is in progress.

@@ -33,6 +33,13 @@ if CommandLine.arguments.last == "update" {
     right(CGPoint(x: p.midX, y: p.midY)); key(8); shot("update-menu"); key(36); wait(6)
     shot("update-alert", screen); key(36); wait(20); shot("updated"); exit(0)
 }
+if CommandLine.arguments.last == "play" {
+    mouse(.mouseMoved, CGPoint(x: tag().midX, y: tag().midY)); wait(1)
+    click(CGPoint(x: pill().minX + 25, y: pill().midY)); wait(3); mouse(.mouseMoved, away); wait(1); exit(0)
+}
+if CommandLine.arguments.last == "pulse" {
+    for i in 0..<5 { shot("pulse\(i)", CGRect(x: screen.width - 200, y: tag().minY - 60, width: 200, height: 150)); wait(0.6) }; log("pulse"); exit(0)
+}
 log("open"); let start = pill(); shot("open")
 right(CGPoint(x: start.midX + 20, y: start.midY)); shot("menu"); key(53); wait(0.4)
 right(CGPoint(x: start.minX + 25, y: start.midY)); shot("menu-over-button"); key(53); wait(0.4)
