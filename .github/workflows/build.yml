@@ -21,3 +21,8 @@ jobs:
         with:
           name: Worklight
           path: ${{ runner.temp }}/Worklight.dmg
+      - name: Snapshots (temporary)
+        run: |
+          mkdir -p "$RUNNER_TEMP/s"; cp Sources/Worklight/*.swift Sources/WorklightCore/*.swift .github/snapshot.swift "$RUNNER_TEMP/s"; cd "$RUNNER_TEMP/s"
+          rm Entry.swift; sed -i '' '/^import WorklightCore$/d' *.swift
+          swiftc -parse-as-library -target x86_64-apple-macosx13.0 *.swift -o snap && ./snap --data-dir "$RUNNER_TEMP/snapdata"
